@@ -12,6 +12,12 @@ local maxLvlTicker
 -- GetTime() until which a progress gain stays on the bar.
 local progressVisibleUntil = 0
 
+-- Biggest reputation gain of the current kill/turn-in. The server can spread
+-- one reward over several UPDATE_FACTION events; a smaller gain arriving right
+-- after a bigger one must not take the bar over.
+local REP_BURST_WINDOW = 1
+local lastRepGain, lastRepGainAt = 0, 0
+
 local function isProgressVisible()
   return progressVisibleUntil > GetTime()
 end
@@ -86,6 +92,14 @@ local function onProgressGain(event, ...)
   -- always > 0 here - the guard only keeps a bad API value off the bar.
   if not progress or not progress.max or progress.max <= 0 then
     return
+  end
+
+  if progress.gain then
+    local now = GetTime()
+    if now - lastRepGainAt < REP_BURST_WINDOW and progress.gain < lastRepGain then
+      return
+    end
+    lastRepGain, lastRepGainAt = progress.gain, now
   end
 
   local duration

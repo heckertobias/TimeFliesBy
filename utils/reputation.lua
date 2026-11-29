@@ -115,6 +115,13 @@ local function checkChange(factionID, name, standing, current, max, currentValue
     -- report the new value with the old level, and the follow-up
     -- MAJOR_FACTION_RENOWN_LEVEL_CHANGED only changes the level.
     if cached.value ~= currentValue or cached.standing ~= standing then
+      -- A level-up resets renown/friendship values, so the delta can be zero or
+      -- negative; the progress into the new level stands in for the gain then.
+      local gain = currentValue - cached.value
+      if gain <= 0 then
+        gain = current or 0
+      end
+
       repCache[factionID] = { value = currentValue, standing = standing }
 
       -- Cache first, report second: a faction at max standing has no progress
@@ -127,6 +134,7 @@ local function checkChange(factionID, name, standing, current, max, currentValue
       return {
         name = name,
         factionID = factionID,
+        gain = gain,
         standing = standing,
         current = current,
         max = max,
@@ -177,8 +185,19 @@ local function collectJourneyFactionIDs()
   return ids
 end
 
+-- Walks every faction so all caches stay current, and returns the change with
+-- the biggest gain. Returning the first hit instead would leave the remaining
+-- factions stale and report them one by one on the following events.
 function tfb.reputation:GetReputationChange()
   local visited = {}
+  local best
+
+  local function consider(change, source)
+    if change and (not best or change.gain > best.gain) then
+      change.source = source
+      best = change
+    end
+  end
 
   for i = 1, C_Reputation.GetNumFactions() do
     local factionData = C_Reputation.GetFactionDataByIndex(i)
@@ -188,9 +207,8 @@ function tfb.reputation:GetReputationChange()
 
       -- Same cache-but-don't-report rule as for journey tracks below.
       local change = checkChange(factionData.factionID, normalizeFaction(factionData))
-      if change and tfb.db:GetTrackReputation() then
-        change.source = "reputation"
-        return change
+      if tfb.db:GetTrackReputation() then
+        consider(change, "reputation")
       end
     end
   end
@@ -203,14 +221,13 @@ function tfb.reputation:GetReputationChange()
       -- Skipping the cache update instead would swallow the first gain after the
       -- setting is turned on, because a first sighting only primes.
       local change = checkChange(factionID, normalizeMajorFaction(factionID, true))
-      if change and tfb.db:GetTrackJourneyProgress() then
-        change.source = "journey"
-        return change
+      if tfb.db:GetTrackJourneyProgress() then
+        consider(change, "journey")
       end
     end
   end
 
-  return nil
+  return best
 end
 
 function tfb.reputation:GetParagonRewards()

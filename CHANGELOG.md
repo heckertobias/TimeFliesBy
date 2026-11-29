@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.5.3] - 2026-11-29
+- reputation gains for several factions at once (e.g. all Alliance factions) now show the faction with the biggest gain on the bar, instead of whichever one was reported last
+
 ## [1.5.2] - 2026-11-28
 - Forever: fix a Lua error ("attempt to perform string conversion on a secret string value") on skill-ups in combat; the game hides the skill-up chat message there, so the addon now reads the new rank from the skill window instead
 - weapon skill-ups in combat show up on the bar again
