@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.5.5] - 2026-12-31
+- fix playtime totals across characters missing the last session of every character you are not currently playing; the playtime is now also saved on logout
+- record class and level per character and the time played per day, as groundwork for a statistics window; nothing is displayed yet. Each character's class and level are known after its next login
+
 ## [1.5.4] - 2026-12-31
 - record the played time at which a character reaches each level, as groundwork for showing how long a level took; nothing is displayed yet. Levels completed before this update cannot be recovered
 

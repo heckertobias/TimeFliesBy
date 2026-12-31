@@ -114,6 +114,16 @@ local function mergeCharData(into, from)
     into.levels = into.levels or {}
     into.levels[level] = math.min(into.levels[level] or playedTime, playedTime)
   end
+
+  into.class = into.class or from.class
+  if from.level then
+    into.level = math.max(into.level or from.level, from.level)
+  end
+
+  for day, seconds in pairs(from.days or {}) do
+    into.days = into.days or {}
+    into.days[day] = (into.days[day] or 0) + seconds
+  end
 end
 
 -- WoW Forever switched from realms to surnames. Records stored before that sit
@@ -191,6 +201,17 @@ function tfb.db:GetCurrentPlayed(charKey)
   local expansionData = TimeFliesByDB["data"][charKey].expansions[currentLevel]
 
   return expansionData.lastUpdate + timeSinceWrite
+end
+
+-- Persists the extrapolated playtime, so the totals shown on other characters
+-- include this session. The next WriteTime replaces it with the server's value.
+function tfb.db:SaveCurrentPlayed(charKey)
+  if not lastDbWrite or not tfb.db:HasCharData(charKey) then
+    return
+  end
+  local charData = TimeFliesByDB["data"][charKey]
+  charData.expansions[charData.currentExpansionLevel].lastUpdate = tfb.db:GetCurrentPlayed(charKey)
+  lastDbWrite = time()
 end
 
 function tfb.db:GetTotalPlaytime()
@@ -626,6 +647,35 @@ function tfb.db:SetLevelStart(charKey, level, playedTime)
   end
   charData.levels = charData.levels or {}
   charData.levels[level] = playedTime
+end
+
+function tfb.db:SetCharInfo(charKey, classToken, level)
+  local charData = TimeFliesByDB["data"] and TimeFliesByDB["data"][charKey]
+  if not charData then
+    return
+  end
+  charData.class = classToken
+  charData.level = level
+end
+
+-- Adds the played span between two time() stamps to the character's per-day
+-- totals, split at local midnight.
+function tfb.db:AddPlayedSpan(charKey, from, to)
+  local charData = TimeFliesByDB["data"] and TimeFliesByDB["data"][charKey]
+  if not charData then
+    return
+  end
+  charData.days = charData.days or {}
+
+  while from < to do
+    local d = date("*t", from)
+    -- Not from + 86400: days are 23 or 25 hours long when DST changes.
+    local nextMidnight = time({ year = d.year, month = d.month, day = d.day, hour = 23, min = 59, sec = 59 }) + 1
+    local spanEnd = math.min(to, nextMidnight)
+    local day = date("%Y-%m-%d", from)
+    charData.days[day] = (charData.days[day] or 0) + spanEnd - from
+    from = spanEnd
+  end
 end
 
 -- True once WriteTime has stored playtime for this character.

@@ -396,6 +396,7 @@ local function writeTime(_, ...)
   if not tfb.db:GetLevelStart(charKey, level) then
     tfb.db:SetLevelStart(charKey, level, totalTimePlayed - timePlayedAtLevel)
   end
+  tfb.db:SetCharInfo(charKey, tfb.character:GetClassToken(), level)
 
   C_Timer.After(0.1, function()
     addTimeMessage(charKey)
@@ -411,11 +412,26 @@ local function recordLevelUp(_, level)
   local charKey = tfb.character:GetCharKey()
   if charKey and initialTimeChecked then
     tfb.db:SetLevelStart(charKey, level, tfb.db:GetCurrentPlayed(charKey))
+    tfb.db:SetCharInfo(charKey, tfb.character:GetClassToken(), level)
   end
 end
 -- Registered at load so it runs before updateXP, which unregisters itself at max
 -- level and would make the dispatcher skip the callback after it.
 tfb.events:Register("PLAYER_LEVEL_UP", "levelTimes", recordLevelUp)
+
+-- SavedVariables are only written on logout and /reload, and both fire
+-- PLAYER_LOGOUT, so the session is booked there in one go.
+local sessionStart
+tfb.events:Register("PLAYER_LOGIN", "saveSession", function()
+  sessionStart = time()
+end)
+tfb.events:Register("PLAYER_LOGOUT", "saveSession", function()
+  local charKey = tfb.character:GetCharKey()
+  if charKey and sessionStart then
+    tfb.db:SaveCurrentPlayed(charKey)
+    tfb.db:AddPlayedSpan(charKey, sessionStart, time())
+  end
+end)
 
 local function onExpansionLevelChanged()
   local expansionName = tfb.gameVersion:GetCurrentExpansionName()
