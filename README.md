@@ -1,26 +1,66 @@
 # ⏳ Time Flies By
 
-> ⚠️ This addon is currently a **work in progress**. There is no in-game configuration UI available yet, and not all features are guaranteed to work in every situation. Feedback and bug reports are welcome!
-
 **Time Flies By** is a lightweight World of Warcraft addon that helps you keep track of the time you've invested in the game — across all your characters and expansions.
 
 Whether you're grinding your way to the next level or a seasoned max-level player curious about your total playtime milestones, Time Flies By gives you the information you need at a glance.
+
+It runs on **retail** and on **World of Warcraft: Forever**.
 
 ---
 
 ## Features
 
 **🕐 Cross-Character & Cross-Expansion Tracking**
-Keep a cumulative overview of your total time played, aggregated across all your characters and every expansion — so you always know how much of your life Azeroth has claimed.
+See your time played in the current expansion and in total, for this character and across all your characters — in `/played` and in the minimap icon's tooltip. A character is counted once you have logged in with it while the addon is installed.
 
-**📈 Time to Next Level** *(for non-max-level characters)*
-See an estimated or tracked time remaining until you hit your next level, helping you plan your play sessions more effectively.
+**📈 Time to Next Level** *(while leveling)*
+An XP bar with rested XP and an estimate of the time left until your next level, based on your XP rate over the last 15 minutes. Prefer the Blizzard experience bar? You can keep it.
 
-**🏆 Time to Next Full Day Played** *(for max-level characters)*
-Already at max level? Track your progress toward the next full 24-hour played milestone — because every adventurer deserves to celebrate their dedication.
+**📜 Quest XP** *(while leveling, off by default)*
+See how much XP the quests in your log will give, split into quests ready to turn in and quests still in progress.
 
-**⭐ Reputation Tracking** *(for max-level characters)*
-Whenever you gain reputation, the bar temporarily switches to show your current standing, progress and faction name — for all reputation types including Renown, Friendships, Paragon and classic factions.
+**🏆 Time to Next Full Day Played** *(at max level)*
+Track your progress toward the next full 24-hour played milestone — because every adventurer deserves to celebrate their dedication.
 
-**🔨 Profession Skill-Up Tracking** *(for max-level characters)*
-On every profession skill-up, the bar displays your current skill progress — supporting all primary and secondary professions across all expansion tiers.
+**🎂 Birthday Jingle** *(off by default)*
+Plays a short chiptune whenever a character completes another full day played.
+
+**⭐ Progress Gains**
+When you make progress, the bar briefly switches to show it, then returns to XP or playtime:
+- **Reputation**: Renown, Friendships, Paragon and classic factions
+- **Professions**: all primary and secondary professions
+- **Journeys** *(retail)*: Delves seasons and other Journey tracks from the Adventure Guide
+- **Housing** *(retail)*: house level and favor
+- **Weapon skills** *(Forever)*: including Defense and Feral Combat
+
+You choose which of these appear, for how long, and whether they also show up while leveling.
+
+**🎁 Paragon Rewards List** *(retail)*
+A movable list of factions with a paragon reward waiting for you. It hides itself when there is nothing to collect.
+
+---
+
+## Settings
+
+Type `/tfb`, click the minimap icon, or go to **Options > AddOns > Time Flies By**.
+
+| Page | What you can change |
+|---|---|
+| Time Flies By | Bar position, size and text, Blizzard experience bar, minimap icon |
+| Bar Content | Progress gains and how long they stay visible, quest XP |
+| Paragon Rewards *(retail)* | List on/off, direction, look, position lock, hiding in competitive content |
+| Birthday Jingle | Jingle on/off, sound channel, competitive content, test button |
+
+The bar can sit at the top or bottom of the screen, below the chat window, or anywhere you drag it.
+
+---
+
+## World of Warcraft: Forever
+
+Forever has no expansions, so playtime is tracked per content patch instead (e.g. "Forever Patch 1.60"). Features that do not exist there, such as Renown, Paragon, Journeys and Housing, are hidden.
+
+---
+
+## Feedback
+
+Bug reports and ideas are welcome as [GitHub issues](https://github.com/heckertobias/TimeFliesBy/issues). See the [changelog](CHANGELOG.md) for what is new.
