@@ -109,6 +109,11 @@ local function mergeCharData(into, from)
   if from.lastCelebratedDay and (not into.lastCelebratedDay or from.lastCelebratedDay > into.lastCelebratedDay) then
     into.lastCelebratedDay = from.lastCelebratedDay
   end
+
+  for level, playedTime in pairs(from.levels or {}) do
+    into.levels = into.levels or {}
+    into.levels[level] = math.min(into.levels[level] or playedTime, playedTime)
+  end
 end
 
 -- WoW Forever switched from realms to surnames. Records stored before that sit
@@ -604,6 +609,23 @@ function tfb.db:SetLastCelebratedDay(charKey, days)
     return
   end
   charData.lastCelebratedDay = days
+end
+
+-- Total played time at which the character reached a level. The time a level took
+-- is the difference to the next level's entry. Nil means unknown: the level was
+-- reached before this was recorded, or while the addon was not running.
+function tfb.db:GetLevelStart(charKey, level)
+  local charData = TimeFliesByDB["data"] and TimeFliesByDB["data"][charKey]
+  return charData and charData.levels and charData.levels[level]
+end
+
+function tfb.db:SetLevelStart(charKey, level, playedTime)
+  local charData = TimeFliesByDB["data"] and TimeFliesByDB["data"][charKey]
+  if not charData then
+    return
+  end
+  charData.levels = charData.levels or {}
+  charData.levels[level] = playedTime
 end
 
 -- True once WriteTime has stored playtime for this character.

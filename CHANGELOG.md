@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.5.4] - 2026-12-31
+- record the played time at which a character reaches each level, as groundwork for showing how long a level took; nothing is displayed yet. Levels completed before this update cannot be recovered
+
 ## [1.5.3] - 2026-11-29
 - reputation gains for several factions at once (e.g. all Alliance factions) now show the faction with the biggest gain on the bar, instead of whichever one was reported last
 

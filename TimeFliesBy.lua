@@ -389,6 +389,14 @@ local function writeTime(_, ...)
   end
 
   tfb.db:WriteTime(charKey, expansionLevel, totalTimePlayed, timePlayedAtLevel)
+
+  -- Only fills a gap: around a level-up, UnitLevel and the payload can briefly
+  -- refer to different levels.
+  local level = UnitLevel("player")
+  if not tfb.db:GetLevelStart(charKey, level) then
+    tfb.db:SetLevelStart(charKey, level, totalTimePlayed - timePlayedAtLevel)
+  end
+
   C_Timer.After(0.1, function()
     addTimeMessage(charKey)
   end)
@@ -396,6 +404,18 @@ local function writeTime(_, ...)
   initialTimeChecked = true
 end
 tfb.events:Register("TIME_PLAYED_MSG", "writeTime", writeTime)
+
+-- Before the first TIME_PLAYED_MSG of the session the stored playtime is stale;
+-- writeTime records the level in that case.
+local function recordLevelUp(_, level)
+  local charKey = tfb.character:GetCharKey()
+  if charKey and initialTimeChecked then
+    tfb.db:SetLevelStart(charKey, level, tfb.db:GetCurrentPlayed(charKey))
+  end
+end
+-- Registered at load so it runs before updateXP, which unregisters itself at max
+-- level and would make the dispatcher skip the callback after it.
+tfb.events:Register("PLAYER_LEVEL_UP", "levelTimes", recordLevelUp)
 
 local function onExpansionLevelChanged()
   local expansionName = tfb.gameVersion:GetCurrentExpansionName()

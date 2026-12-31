@@ -56,6 +56,7 @@ All modules share a single addon namespace table `tfb` (the second vararg from `
 - `dbVersion` — schema version; `tfb.db:Migrate()` applies the `migrations` table entry per version step.
 - `data[charKey].expansions[expansionLevel].{createdAt, lastUpdate}` — playtime in seconds at the time of each `/played` request. Time played *in* an expansion is `lastUpdate - createdAt`.
 - `data[charKey].lastCelebratedDay` — how many full played days the birthday jingle has already fired for. `nil` means "not primed yet" and must never be defaulted to `0`: that distinction is what stops an existing character celebrating every day it already played.
+- `data[charKey].levels[level]` — total played seconds at which the character reached that level; the time a level took is `levels[n + 1] - levels[n]`. Written on `PLAYER_LEVEL_UP` (extrapolated from the last `/played`) and, for the current level only if missing, on `TIME_PLAYED_MSG` (`total - timePlayedAtLevel`). A missing entry means unknown (reached before recording existed, or without the addon) and must not be guessed. Stored only, not displayed yet.
 - Settings live as flat top-level keys (`positionPreset`, `barHeight`, `paragonListGrowDirection`, …). The one exception is `minimapIcon`, a subtable owned by LibDBIcon. There is no defaults table: each `tfb.db:GetX()` accessor inlines its own default for `nil`, so new settings need a Get/Set pair following that pattern rather than a schema change.
 
 ## Game versions
