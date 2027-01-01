@@ -678,6 +678,11 @@ function tfb.db:AddPlayedSpan(charKey, from, to)
   end
 end
 
+-- All character records, keyed by char key. Read-only for callers.
+function tfb.db:GetAllCharData()
+  return TimeFliesByDB["data"] or {}
+end
+
 -- True once WriteTime has stored playtime for this character.
 function tfb.db:HasCharData(charKey)
   return TimeFliesByDB["data"] ~= nil and TimeFliesByDB["data"][charKey] ~= nil

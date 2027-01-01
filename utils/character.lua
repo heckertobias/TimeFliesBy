@@ -60,9 +60,7 @@ end
 -- FrameXML globals in 12.1.0, so every source is nil-guarded. GameRulesUtil is the
 -- accurate one (it accounts for Timerunning levels above the purchased max), the
 -- expansion getters are the backstop.
-function tfb.character:IsMaxLevel()
-  local level = UnitLevel("player") or 0
-
+function tfb.character:GetMaxLevel()
   local maxLevel
   if GameRulesUtil and GameRulesUtil.GetEffectiveMaxLevelForPlayer then
     maxLevel = GameRulesUtil.GetEffectiveMaxLevelForPlayer()
@@ -74,7 +72,12 @@ function tfb.character:IsMaxLevel()
     maxLevel = GetMaxPlayerLevel()
   end
 
-  return maxLevel ~= nil and level >= maxLevel
+  return maxLevel
+end
+
+function tfb.character:IsMaxLevel()
+  local maxLevel = tfb.character:GetMaxLevel()
+  return maxLevel ~= nil and (UnitLevel("player") or 0) >= maxLevel
 end
 
 function tfb.character:GetClassToken()

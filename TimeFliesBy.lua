@@ -420,18 +420,26 @@ end
 tfb.events:Register("PLAYER_LEVEL_UP", "levelTimes", recordLevelUp)
 
 -- SavedVariables are only written on logout and /reload, and both fire
--- PLAYER_LOGOUT, so the session is booked there in one go.
+-- PLAYER_LOGOUT, so booking the session there is enough.
 local sessionStart
 tfb.events:Register("PLAYER_LOGIN", "saveSession", function()
   sessionStart = time()
 end)
-tfb.events:Register("PLAYER_LOGOUT", "saveSession", function()
+
+-- Books the time since login or the last call. Also used by the statistics
+-- window, so that it includes the running session.
+function tfb.SaveSession()
   local charKey = tfb.character:GetCharKey()
-  if charKey and sessionStart then
-    tfb.db:SaveCurrentPlayed(charKey)
-    tfb.db:AddPlayedSpan(charKey, sessionStart, time())
+  -- Without a record nothing can be booked yet; the span is kept for later.
+  if not charKey or not sessionStart or not tfb.db:HasCharData(charKey) then
+    return
   end
-end)
+  local now = time()
+  tfb.db:SaveCurrentPlayed(charKey)
+  tfb.db:AddPlayedSpan(charKey, sessionStart, now)
+  sessionStart = now
+end
+tfb.events:Register("PLAYER_LOGOUT", "saveSession", tfb.SaveSession)
 
 local function onExpansionLevelChanged()
   local expansionName = tfb.gameVersion:GetCurrentExpansionName()
@@ -447,6 +455,10 @@ end
 tfb.events:Register("UPDATE_EXPANSION_LEVEL", "expansionChange", onExpansionLevelChanged)
 
 SLASH_TFB1 = "/tfb"
-SlashCmdList["TFB"] = function()
+SlashCmdList["TFB"] = function(msg)
+  if strtrim(msg or ""):lower() == "stats" then
+    tfb.StatsWindow:Toggle()
+    return
+  end
   Settings.OpenToCategory(tfb.settingsCategory:GetID())
 end

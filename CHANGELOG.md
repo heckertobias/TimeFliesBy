@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0] - 2027-01-01
+- add statistics window: open it with `/tfb stats` or a right-click on the minimap icon
+  - Overview: total time played, time per expansion (per patch on Forever), most played characters and classes
+  - Characters and Classes: ranked by time played, for all time or a single expansion; click a class to see its characters, click a character to see its levels
+  - Levels: how long each level took, with the average, fastest and slowest one. Levels that were not recorded individually share their time evenly and are shown in grey
+  - History: time played per week, recorded since 1.5.5
+- class and level of a character are known after its next login with 1.5.5 or later
+
 ## [1.5.5] - 2026-12-31
 - fix playtime totals across characters missing the last session of every character you are not currently playing; the playtime is now also saved on logout
 - record class and level per character and the time played per day, as groundwork for a statistics window; nothing is displayed yet. Each character's class and level are known after its next login

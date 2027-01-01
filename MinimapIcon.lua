@@ -19,6 +19,8 @@ local dataObject = LDB:NewDataObject(ICON_NAME, {
   OnClick = function(_, button)
     if button == "LeftButton" then
       Settings.OpenToCategory(tfb.settingsCategory:GetID())
+    elseif button == "RightButton" then
+      tfb.StatsWindow:Toggle()
     end
   end,
 
@@ -41,6 +43,7 @@ local dataObject = LDB:NewDataObject(ICON_NAME, {
 
     tooltip:AddLine(" ")
     tooltip:AddLine("Click to open settings", 0, 1, 0)
+    tooltip:AddLine("Right-click to open statistics", 0, 1, 0)
   end,
 })
 

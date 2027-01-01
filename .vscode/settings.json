@@ -59,7 +59,8 @@
     "SKILL_RANK_UP",
     "GetQuestLogRewardXP",
     "RegionalUniqueNamesEnabled",
-    "Constants"
+    "Constants",
+    "LOCALIZED_CLASS_NAMES_MALE"
   ],
   "editor.wordWrap": "off",
   "Lua.type.weakUnionCheck": true

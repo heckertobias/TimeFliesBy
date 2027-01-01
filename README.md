@@ -11,7 +11,16 @@ It runs on **retail** and on **World of Warcraft: Forever**.
 ## Features
 
 **🕐 Cross-Character & Cross-Expansion Tracking**
-See your time played in the current expansion and in total, for this character and across all your characters — in `/played` and in the minimap icon's tooltip. A character is counted once you have logged in with it while the addon is installed.
+See your time played in the current expansion and in total, for this character and across all your characters — in `/played`, in the minimap icon's tooltip and in the statistics window. A character is counted once you have logged in with it while the addon is installed.
+
+**📊 Statistics Window**
+Open it with `/tfb stats` or a right-click on the minimap icon to see where your time went:
+- **Overview**: total time, time per expansion, most played characters and classes
+- **Characters** and **Classes**: ranked by time played, for all time or a single expansion
+- **Levels**: how long each level took, with the average, fastest and slowest one. Levels from before the recording share their time evenly and are shown in grey
+- **History**: time played per week
+
+Class, level times and weekly playtime cannot be looked up afterwards, so they are recorded from the first login with the addon on.
 
 **📈 Time to Next Level** *(while leveling)*
 An XP bar with rested XP and an estimate of the time left until your next level, based on your XP rate over the last 15 minutes. Prefer the Blizzard experience bar? You can keep it.
@@ -42,7 +51,7 @@ A movable list of factions with a paragon reward waiting for you. It hides itsel
 
 ## Settings
 
-Type `/tfb`, click the minimap icon, or go to **Options > AddOns > Time Flies By**.
+Type `/tfb`, left-click the minimap icon, or go to **Options > AddOns > Time Flies By**.
 
 | Page | What you can change |
 |---|---|
